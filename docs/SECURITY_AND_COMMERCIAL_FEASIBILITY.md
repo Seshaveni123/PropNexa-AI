@@ -1,4 +1,4 @@
-# Security Architecture & Commercial Feasibility
+﻿# Security Architecture & Commercial Feasibility
 
 ---
 
@@ -7,7 +7,7 @@
 | Control Area | MVP Status | Production Hardening Standard |
 | :--- | :--- | :--- |
 | **API Key Security** | Read strictly from `.env` via `pydantic-settings`; never hardcoded or returned in API payloads | Store in cloud Secrets Manager (AWS Secrets Manager / GCP Secret Manager) with automatic key rotation |
-| **Environment Variables** | `.env` excluded by [.gitignore](file:///c:/Users/SESHAVENI/Downloads/SalesPilot-AI/.gitignore); `.env.example` provides safe template | Inject secrets via Kubernetes Secrets / IAM workload identity at runtime |
+| **Environment Variables** | `.env` excluded by [.gitignore](file:///c:/Users/SESHAVENI/Downloads/PropNexa-AI/.gitignore); `.env.example` provides safe template | Inject secrets via Kubernetes Secrets / IAM workload identity at runtime |
 | **Input Validation** | Strict Pydantic v2 schemas (`max_length`, regex date formats, non-empty checks) returning `422` | Add payload size caps, prompt-injection delimiters, and WAF rules |
 | **ORM & SQL Injection Safety** | 100% parameterized SQLAlchemy 2.x ORM queries; zero raw string-interpolated SQL | Enforce least-privilege DB roles and `pgbouncer` TLS connections |
 | **Authentication** | Not enforced in local MVP | OAuth 2.0 / OIDC + short-lived JWT access tokens and refresh rotation |

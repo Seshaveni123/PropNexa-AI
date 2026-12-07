@@ -160,16 +160,59 @@ export class BrowserSpeechToText implements SpeechToTextProvider {
   }
 }
 
+export function sanitizeForSpeech(rawText: string): string {
+  if (!rawText) return '';
+  let clean = rawText;
+
+  // Remove code blocks and raw JSON structures
+  clean = clean.replace(/```[\s\S]*?```/g, '');
+  clean = clean.replace(/\{[\s\S]*?\}/g, '');
+
+  // Remove markdown links and images [label](url) -> label
+  clean = clean.replace(/!\[.*?\]\(.*?\)/g, '');
+  clean = clean.replace(/\[(.*?)\]\(.*?\)/g, '$1');
+
+  // Remove markdown headers, bold, italics, backticks
+  clean = clean.replace(/^#+\s+/gm, '');
+  clean = clean.replace(/[*_~`]/g, '');
+
+  // Remove blockquotes and table bars
+  clean = clean.replace(/^>\s*/gm, '');
+  clean = clean.replace(/\|.*\|/g, '');
+
+  // Natural phonetic expansions for Indian Real Estate
+  clean = clean.replace(/₹\s*(\d+(?:\.\d+)?)\s*Cr\b/gi, '$1 Crore rupees');
+  clean = clean.replace(/₹\s*(\d+(?:\.\d+)?)\s*L\b/gi, '$1 Lakh rupees');
+  clean = clean.replace(/₹\s*(\d+)/g, '$1 rupees');
+  clean = clean.replace(/\bsqft\b/gi, 'square feet');
+  clean = clean.replace(/\b(\d+)\s*BHK\b/gi, '$1 B H K');
+
+  // Strip non-speech emojis and symbols
+  clean = clean.replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '');
+
+  // Collapse multiple whitespaces
+  clean = clean.replace(/\s+/g, ' ').trim();
+  return clean;
+}
+
 export class BrowserTextToSpeech implements TextToSpeechProvider {
   isSupported(): boolean {
     return typeof window !== 'undefined' && 'speechSynthesis' in window;
   }
 
+  getAvailableVoices(): SpeechSynthesisVoice[] {
+    if (!this.isSupported()) return [];
+    return window.speechSynthesis.getVoices();
+  }
+
   speak(text: string, options: TextToSpeechOptions = {}): void {
-    if (!this.isSupported() || !text.trim()) return;
+    if (!this.isSupported()) return;
+    const spokenText = sanitizeForSpeech(text);
+    if (!spokenText) return;
+
     window.speechSynthesis.cancel();
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.rate = options.rate ?? 1.0;
 
     if (options.voiceURI) {

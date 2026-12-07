@@ -14,6 +14,15 @@ def _utcnow() -> datetime:
 class ConversationManager:
     """Manages persistent multi-turn conversation sessions and structured customer memory."""
 
+    def get_session(
+        self, db: Session, session_id: str
+    ) -> Optional[ConversationSession]:
+        return (
+            db.query(ConversationSession)
+            .filter(ConversationSession.session_id == session_id)
+            .first()
+        )
+
     def get_or_create_session(
         self, db: Session, session_id: str, channel: str = "text"
     ) -> ConversationSession:
@@ -74,14 +83,18 @@ class ConversationManager:
         content: str,
         tools_used: Optional[List[str]] = None,
         retrieved_sources: Optional[List[Dict[str, Any]]] = None,
+        speaker_name: Optional[str] = None,
+        embedded_properties: Optional[List[Dict[str, Any]]] = None,
     ) -> ConversationMessage:
         session = self.get_or_create_session(db, session_id)
         msg = ConversationMessage(
             session_id=session_id,
             role=role,
+            speaker_name=speaker_name,
             content=content,
             tools_used_json=json.dumps(tools_used or []),
             retrieved_sources_json=json.dumps(retrieved_sources or []),
+            embedded_properties_json=json.dumps(embedded_properties or []),
         )
         session.last_message_at = _utcnow()
         db.add(msg)

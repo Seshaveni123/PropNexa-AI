@@ -1,0 +1,88 @@
+{
+  "categories": {
+    "apartment": [
+      "/api/public/stock-photos/apartment/apartment_01.jpg",
+      "/api/public/stock-photos/apartment/apartment_02.jpg",
+      "/api/public/stock-photos/apartment/apartment_03.jpg",
+      "/api/public/stock-photos/apartment/apartment_04.jpg",
+      "/api/public/stock-photos/apartment/apartment_05.jpg",
+      "/api/public/stock-photos/apartment/apartment_06.jpg",
+      "/api/public/stock-photos/apartment/apartment_07.jpg",
+      "/api/public/stock-photos/apartment/apartment_08.jpg"
+    ],
+    "villa": [
+      "/api/public/stock-photos/villa/villa_01.jpg",
+      "/api/public/stock-photos/villa/villa_02.jpg",
+      "/api/public/stock-photos/villa/villa_03.jpg",
+      "/api/public/stock-photos/villa/villa_04.jpg",
+      "/api/public/stock-photos/villa/villa_05.jpg",
+      "/api/public/stock-photos/villa/villa_06.jpg"
+    ],
+    "house": [
+      "/api/public/stock-photos/house/house_01.jpg",
+      "/api/public/stock-photos/house/house_02.jpg",
+      "/api/public/stock-photos/house/house_03.jpg",
+      "/api/public/stock-photos/house/house_04.jpg",
+      "/api/public/stock-photos/house/house_05.jpg"
+    ],
+    "penthouse": [
+      "/api/public/stock-photos/penthouse/penthouse_01.jpg",
+      "/api/public/stock-photos/penthouse/penthouse_02.jpg",
+      "/api/public/stock-photos/penthouse/penthouse_03.jpg",
+      "/api/public/stock-photos/penthouse/penthouse_04.jpg"
+    ],
+    "plot": [
+      "/api/public/stock-photos/plot/plot_01.jpg",
+      "/api/public/stock-photos/plot/plot_02.jpg",
+      "/api/public/stock-photos/plot/plot_03.jpg",
+      "/api/public/stock-photos/plot/plot_04.jpg"
+    ],
+    "farmland": [
+      "/api/public/stock-photos/farmland/farmland_01.jpg",
+      "/api/public/stock-photos/farmland/farmland_02.jpg",
+      "/api/public/stock-photos/farmland/farmland_03.jpg",
+      "/api/public/stock-photos/farmland/farmland_04.jpg"
+    ],
+    "commercial": [
+      "/api/public/stock-photos/commercial/commercial_01.jpg",
+      "/api/public/stock-photos/commercial/commercial_02.jpg",
+      "/api/public/stock-photos/commercial/commercial_03.jpg",
+      "/api/public/stock-photos/commercial/commercial_04.jpg"
+    ],
+    "office": [
+      "/api/public/stock-photos/office/office_01.jpg",
+      "/api/public/stock-photos/office/office_02.jpg",
+      "/api/public/stock-photos/office/office_03.jpg",
+      "/api/public/stock-photos/office/office_04.jpg"
+    ],
+    "shop": [
+      "/api/public/stock-photos/shop/shop_01.jpg",
+      "/api/public/stock-photos/shop/shop_02.jpg",
+      "/api/public/stock-photos/shop/shop_03.jpg",
+      "/api/public/stock-photos/shop/shop_04.jpg"
+    ],
+    "new_project": [
+      "/api/public/stock-photos/new_project/new_project_01.jpg",
+      "/api/public/stock-photos/new_project/new_project_02.jpg",
+      "/api/public/stock-photos/new_project/new_project_03.jpg",
+      "/api/public/stock-photos/new_project/new_project_04.jpg"
+    ],
+    "amenities": [
+      "/api/public/stock-photos/amenities/amenities_01.jpg",
+      "/api/public/stock-photos/amenities/amenities_02.jpg",
+      "/api/public/stock-photos/amenities/amenities_03.jpg",
+      "/api/public/stock-photos/amenities/amenities_04.jpg",
+      "/api/public/stock-photos/amenities/amenities_05.jpg"
+    ]
+  },
+  "cities": {
+    "hyderabad": "/api/public/stock-photos/cities/hyderabad.jpg",
+    "bengaluru": "/api/public/stock-photos/cities/bengaluru.jpg",
+    "chennai": "/api/public/stock-photos/cities/chennai.jpg",
+    "mumbai": "/api/public/stock-photos/cities/mumbai.jpg",
+    "delhi_ncr": "/api/public/stock-photos/cities/delhi_ncr.jpg",
+    "pune": "/api/public/stock-photos/cities/pune.jpg",
+    "visakhapatnam": "/api/public/stock-photos/cities/visakhapatnam.jpg",
+    "vijayawada": "/api/public/stock-photos/cities/vijayawada.jpg"
+  }
+}

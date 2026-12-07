@@ -173,7 +173,7 @@ export const ConversationsPage: React.FC = () => {
                 >
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="font-semibold uppercase text-slate-600">
-                      {m.role === 'user' ? 'Customer' : 'SalesPilot AI'}
+                      {m.role === 'user' ? 'Customer' : 'PropNexa AI'}
                     </span>
                     <span className="font-mono text-[11px] text-slate-400">
                       {new Date(m.created_at).toLocaleString()}

@@ -33,7 +33,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
   const handleTestVoice = () => {
     defaultTtsProvider.speak(
-      'Hello, this is SalesPilot AI. Your browser text-to-speech playback is ready.',
+      'Hello, this is PropNexa AI. Your browser text-to-speech playback is ready.',
       {
         rate: preferences.speechRate,
         voiceURI: preferences.selectedVoiceURI,

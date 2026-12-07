@@ -5,7 +5,7 @@ param(
 )
 
 # If your machine blocks script files under its PowerShell execution policy, launch this
-# script once with: powershell -ExecutionPolicy Bypass -File .\Start-SalesPilot.ps1
+# script once with: powershell -ExecutionPolicy Bypass -File .\Start-PropNexa-AI.ps1
 
 $ErrorActionPreference = 'Stop'
 
@@ -30,7 +30,7 @@ $env:VIRTUAL_ENV = Join-Path $ProjectRoot '.venv'
 $env:Path = "$(Join-Path $env:VIRTUAL_ENV 'Scripts');$env:Path"
 New-Item -ItemType Directory -Path $LogDirectory -Force | Out-Null
 
-function Test-SalesPilotBackend {
+function Test-PropNexaBackend {
     try {
         $response = Invoke-WebRequest -Uri "$BackendUrl/api/health" -UseBasicParsing -TimeoutSec 2
         return $response.StatusCode -eq 200
@@ -40,10 +40,10 @@ function Test-SalesPilotBackend {
     }
 }
 
-function Test-SalesPilotBackendIdentity {
+function Test-PropNexaBackendIdentity {
     try {
         $identity = Invoke-RestMethod -Uri "$BackendUrl/" -TimeoutSec 2
-        return $identity.service -eq 'SalesPilot AI' -and $identity.api_base -eq '/api'
+        return ($identity.service -eq 'PropNexa AI' -or $identity.service -eq 'PropNexa' -or $identity.service -eq 'propnexa-ai') -and $identity.api_base -eq '/api'
     }
     catch {
         return $false
@@ -57,11 +57,11 @@ function Get-ListenerOnPort([int]$Port) {
 
 $backendListener = Get-ListenerOnPort 8000
 if ($backendListener) {
-    $isHealthySalesPilot = Test-SalesPilotBackend
-    $isCurrentSalesPilot = $isHealthySalesPilot -and (Test-SalesPilotBackendIdentity)
-    if ($RestartBackend -and $isHealthySalesPilot) {
+    $isHealthyPropNexa = Test-PropNexaBackend
+    $isCurrentPropNexa = $isHealthyPropNexa -and (Test-PropNexaBackendIdentity)
+    if ($RestartBackend -and $isHealthyPropNexa) {
         $stalePid = $backendListener.OwningProcess
-        Write-Host "Stopping the existing SalesPilot backend on port 8000 (PID $stalePid)." -ForegroundColor Yellow
+        Write-Host "Stopping the existing PropNexa AI backend on port 8000 (PID $stalePid)." -ForegroundColor Yellow
         Stop-Process -Id $stalePid -ErrorAction Stop
         $deadline = (Get-Date).AddSeconds(10)
         do {
@@ -69,17 +69,17 @@ if ($backendListener) {
             $backendListener = Get-ListenerOnPort 8000
         } until (-not $backendListener -or (Get-Date) -gt $deadline)
         if ($backendListener) {
-            throw "SalesPilot backend PID $stalePid did not release port 8000. Stop it manually before retrying."
+            throw "PropNexa AI backend PID $stalePid did not release port 8000. Stop it manually before retrying."
         }
     }
-    elseif ($isCurrentSalesPilot) {
+    elseif ($isCurrentPropNexa) {
         Write-Host "Backend already running on port 8000 (PID $($backendListener.OwningProcess)); reusing it." -ForegroundColor Yellow
     }
-    elseif (-not $isHealthySalesPilot) {
-        throw "Port 8000 is occupied by PID $($backendListener.OwningProcess), but it is not a healthy SalesPilot backend. Stop that process or configure another port before starting SalesPilot."
+    elseif (-not $isHealthyPropNexa) {
+        throw "Port 8000 is occupied by PID $($backendListener.OwningProcess), but it is not a healthy PropNexa AI backend. Stop that process or configure another port before starting PropNexa AI."
     }
     else {
-        throw "Port 8000 has an outdated SalesPilot backend (PID $($backendListener.OwningProcess)). Run this script again with -RestartBackend to safely replace it."
+        throw "Port 8000 has an outdated PropNexa AI backend (PID $($backendListener.OwningProcess)). Run this script again with -RestartBackend to safely replace it."
     }
 }
 if (-not (Get-ListenerOnPort 8000)) {
@@ -96,9 +96,9 @@ if (-not (Get-ListenerOnPort 8000)) {
         if ($backendProcess.HasExited) {
             throw "Backend exited during startup. See $backendErr"
         }
-    } until ((Test-SalesPilotBackend) -or (Get-Date) -gt $deadline)
+    } until ((Test-PropNexaBackend) -or (Get-Date) -gt $deadline)
 
-    if (-not (Test-SalesPilotBackend) -or -not (Test-SalesPilotBackendIdentity)) {
+    if (-not (Test-PropNexaBackend) -or -not (Test-PropNexaBackendIdentity)) {
         throw "Backend did not become healthy within 20 seconds. See $backendErr"
     }
     Write-Host "Backend started on port 8000 (PID $($backendProcess.Id))." -ForegroundColor Green
@@ -118,7 +118,7 @@ else {
     Write-Host "Frontend starting on port 5173 (PID $($frontendProcess.Id))." -ForegroundColor Green
 }
 
-Write-Host "`nSalesPilot AI is ready:" -ForegroundColor Cyan
+Write-Host "`nPropNexa AI is ready:" -ForegroundColor Cyan
 Write-Host "  Frontend: $FrontendUrl"
 Write-Host "  Backend:  $BackendUrl"
 Write-Host "  Swagger:  $BackendUrl/docs"

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 from pathlib import Path
 
@@ -25,7 +25,7 @@ from app.main import create_app
 
 @pytest.fixture()
 def test_client(tmp_path):
-    db_file = tmp_path / "test_salespilot.db"
+    db_file = tmp_path / "test_PropNexa.db"
     engine = create_engine(
         f"sqlite:///{db_file.as_posix()}",
         connect_args={"check_same_thread": False},
@@ -53,4 +53,21 @@ def test_client(tmp_path):
     app.dependency_overrides[get_settings] = lambda: test_settings
 
     with TestClient(app) as client:
+        reg_resp = client.post(
+            "/api/auth/register",
+            json={
+                "name": "Test Admin",
+                "email": "testadmin@propnexa.ai",
+                "company": "PropNexa Test Agency",
+                "password": "TestPassword123",
+            },
+        )
+        assert reg_resp.status_code == 201
+        login_resp = client.post(
+            "/api/auth/login",
+            json={"email": "testadmin@propnexa.ai", "password": "TestPassword123"},
+        )
+        assert login_resp.status_code == 200
+        token = login_resp.json()["access_token"]
+        client.headers["Authorization"] = f"Bearer {token}"
         yield client, app, test_settings, TestingSessionLocal

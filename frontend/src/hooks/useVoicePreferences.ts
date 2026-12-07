@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { VoicePreferences } from '../types';
 
-const STORAGE_KEY = 'salespilot_voice_preferences';
+const STORAGE_KEY = 'propnexa_ai_voice_preferences';
 
 const DEFAULT_PREFERENCES: VoicePreferences = {
   autoSpeak: true,

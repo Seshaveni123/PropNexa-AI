@@ -61,20 +61,30 @@ export const SentimentBadge: React.FC<{ sentiment: SentimentLabel | null | undef
   );
 };
 
-export const AppointmentStatusBadge: React.FC<{ status: AppointmentStatus }> = ({
+export const AppointmentStatusBadge: React.FC<{ status: AppointmentStatus | string }> = ({
   status,
 }) => {
-  const styles: Record<AppointmentStatus, string> = {
-    Confirmed: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-    Completed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  const normalized = status
+    ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
+    : 'Scheduled';
+  const styles: Record<string, string> = {
+    Pending: 'bg-amber-50 text-amber-800 ring-amber-200',
+    Confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    Scheduled: 'bg-blue-50 text-blue-700 ring-blue-200',
+    Completed: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
     Cancelled: 'bg-rose-50 text-rose-700 ring-rose-200',
+    Rescheduled: 'bg-sky-50 text-sky-700 ring-sky-200',
+    No_show: 'bg-slate-100 text-slate-700 ring-slate-200',
   };
+
+  const styleClass =
+    styles[normalized] || styles[status] || 'bg-slate-100 text-slate-700 ring-slate-200';
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${styles[status]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${styleClass}`}
     >
-      {status}
+      {normalized}
     </span>
   );
 };

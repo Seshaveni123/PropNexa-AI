@@ -99,6 +99,22 @@ def stage3_env(tmp_path):
     app.dependency_overrides[get_vector_store] = lambda: vector_store
 
     with TestClient(app) as client:
+        reg_resp = client.post(
+            "/api/auth/register",
+            json={
+                "name": "Stage 3 Admin",
+                "email": "stage3@propnexa.ai",
+                "company": "PropNexa Realty",
+                "password": "Stage3Password123",
+            },
+        )
+        assert reg_resp.status_code == 201
+        login_resp = client.post(
+            "/api/auth/login",
+            json={"email": "stage3@propnexa.ai", "password": "Stage3Password123"},
+        )
+        assert login_resp.status_code == 200
+        client.headers["Authorization"] = f"Bearer {login_resp.json()['access_token']}"
         yield client, app, vector_store, TestingSessionLocal
 
 

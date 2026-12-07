@@ -1,4 +1,4 @@
-import json
+﻿import json
 from types import SimpleNamespace
 
 from app.agents.gemini_client import GeminiServiceError
@@ -108,7 +108,7 @@ def test_agent_orchestrator_tool_calling_memory_and_structured_output(test_clien
                     args={
                         "name": "Priya Nair",
                         "company": "Northstar Cloud",
-                        "product_interest": "SalesPilot Pro",
+                        "product_interest": "PropNexa Pro",
                         "budget": "$15,000/yr",
                     },
                 )
@@ -117,16 +117,16 @@ def test_agent_orchestrator_tool_calling_memory_and_structured_output(test_clien
             return SimpleNamespace(
                 function_calls=[],
                 candidates=[],
-                text="Thanks Priya! I have noted Northstar Cloud's interest in SalesPilot Pro. What timeline are you targeting?",
+                text="Thanks Priya! I have noted Northstar Cloud's interest in PropNexa Pro. What timeline are you targeting?",
             )
 
         def generate_structured(self, prompt, system_instruction, response_schema):
             return json.dumps(
                 {
-                    "reply": "Thanks Priya! I have noted Northstar Cloud's interest in SalesPilot Pro. What timeline are you targeting?",
+                    "reply": "Thanks Priya! I have noted Northstar Cloud's interest in PropNexa Pro. What timeline are you targeting?",
                     "extracted_name": "Priya Nair",
                     "extracted_company": "Northstar Cloud",
-                    "extracted_product_interest": "SalesPilot Pro",
+                    "extracted_product_interest": "PropNexa Pro",
                     "extracted_budget": "$15,000/yr",
                     "follow_up_intent": "clarify_timeline",
                 }
@@ -145,7 +145,7 @@ def test_agent_orchestrator_tool_calling_memory_and_structured_output(test_clien
         "/api/agent/chat",
         json={
             "session_id": "sess_tool_test",
-            "message": "Hi, I'm Priya Nair from Northstar Cloud. Interested in SalesPilot Pro with a $15,000/yr budget.",
+            "message": "Hi, I'm Priya Nair from Northstar Cloud. Interested in PropNexa Pro with a $15,000/yr budget.",
             "channel": "voice",
         },
     )

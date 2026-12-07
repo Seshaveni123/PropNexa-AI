@@ -1,4 +1,4 @@
-# SalesPilot AI — Executive Project Report
+﻿# PropNexa AI — Executive Project Report
 
 **Project Title:** Autonomous AI Sales Voice Agent with Agentic AI, Retrieval-Augmented Generation, Intelligent Lead Qualification, and CRM Automation  
 **Track:** Fortivex AI – Round 3 Advanced AI Project Challenge  
@@ -6,7 +6,7 @@
 ---
 
 ## 1. Problem & Solution Summary
-Inbound sales teams spend substantial time answering repetitive product questions, capturing discovery fields, scoring lead readiness, scheduling non-conflicting demos, and updating CRM records. **SalesPilot AI** automates this end-to-end inbound workflow through a modular React voice/text interface connected to a FastAPI backend, Google Gemini tool-calling agent orchestration, a local FAISS + Sentence Transformers RAG knowledge base, and persistent SQLite CRM storage.
+Inbound sales teams spend substantial time answering repetitive product questions, capturing discovery fields, scoring lead readiness, scheduling non-conflicting demos, and updating CRM records. **PropNexa AI** automates this end-to-end inbound workflow through a modular React voice/text interface connected to a FastAPI backend, Google Gemini tool-calling agent orchestration, a local FAISS + Sentence Transformers RAG knowledge base, and persistent SQLite CRM storage.
 
 ## 2. Core Architecture & Implemented Capabilities
 - **Frontend (React, TypeScript, Vite, Tailwind CSS, Recharts):** 10-module enterprise workspace (*Overview, AI Voice Agent, Leads CRM, Lead Details, Appointments, Conversations, Call Summaries, Knowledge Base, Analytics, Settings*) backed by modular Web Speech API STT/TTS adapters (`voiceService.ts`) with duplicate-submission guards and honest offline/error states.

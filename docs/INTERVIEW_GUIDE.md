@@ -1,4 +1,4 @@
-# Technical Interview Preparation & Live Demo Guide
+﻿# Technical Interview Preparation & Live Demo Guide
 
 ---
 
@@ -22,10 +22,10 @@
 
 ## Part 2: 20 Technical Interview Questions & Detailed Answers
 
-1. **What problem does SalesPilot AI solve?**
-   Sales teams waste hours answering repetitive product questions, capturing discovery fields, scoring leads inconsistently, and manually logging CRM notes and calendar bookings. SalesPilot AI automates inbound voice/text qualification, grounded Q&A, sentiment/objection capture, non-conflicting demo booking, and structured post-call summaries.
+1. **What problem does PropNexa AI solve?**
+   Sales teams waste hours answering repetitive product questions, capturing discovery fields, scoring leads inconsistently, and manually logging CRM notes and calendar bookings. PropNexa AI automates inbound voice/text qualification, grounded Q&A, sentiment/objection capture, non-conflicting demo booking, and structured post-call summaries.
 2. **What makes this an agentic AI system rather than a simple chatbot?**
-   A simple chatbot maps input text to output text in one fixed pass. SalesPilot AI exposes 8 typed `FunctionDeclaration` tools to Gemini so the model autonomously decides which tools to call (`search_knowledge_base`, `save_lead_to_crm`, `check_available_slots`, `book_appointment`, etc.) based on conversational state, while Python executes state changes deterministically.
+   A simple chatbot maps input text to output text in one fixed pass. PropNexa AI exposes 8 typed `FunctionDeclaration` tools to Gemini so the model autonomously decides which tools to call (`search_knowledge_base`, `save_lead_to_crm`, `check_available_slots`, `book_appointment`, etc.) based on conversational state, while Python executes state changes deterministically.
 3. **Why did you keep business operations deterministic in Python instead of letting the LLM do everything?**
    LLMs are probabilistic and cannot enforce transactional database constraints. Keeping slot conflict checks, lead scoring arithmetic, and CRM writes in Python/SQLAlchemy prevents double bookings and hallucinated confirmations.
 4. **How does your RAG pipeline prevent product hallucinations?**
@@ -47,7 +47,7 @@
 12. **How do you prevent double booking in appointment scheduling?**
     `appointment_service.book_appointment()` validates the slot and queries SQLite for an existing `Confirmed` appointment at `(scheduled_date, scheduled_time)` before inserting, raising `AppointmentConflictError` (`409 Conflict`). In production PostgreSQL, we would add a partial unique index + `SELECT FOR UPDATE`.
 13. **Why design browser STT/TTS behind `SpeechToTextProvider` and `TextToSpeechProvider` interfaces?**
-    Browser Web Speech API is great for a zero-cost MVP, but production telephony needs dedicated providers (Deepgram, Whisper, ElevenLabs). Clean interfaces in [voiceService.ts](file:///c:/Users/SESHAVENI/Downloads/SalesPilot-AI/frontend/src/services/voiceService.ts) allow swapping providers without changing React UI components.
+    Browser Web Speech API is great for a zero-cost MVP, but production telephony needs dedicated providers (Deepgram, Whisper, ElevenLabs). Clean interfaces in [voiceService.ts](file:///c:/Users/SESHAVENI/Downloads/PropNexa-AI/frontend/src/services/voiceService.ts) allow swapping providers without changing React UI components.
 14. **How does the Voice Agent UI prevent audio feedback loops and duplicate submissions?**
     `startListening()` calls `stopSpeaking()` so the mic doesn't capture TTS audio, and `useVoiceAgent` combines a synchronous `inFlightRef` lock with a `2.5s` duplicate-text guard.
 15. **What Windows + Python 3.13 compatibility issue did you uncover and solve during testing?**

@@ -1,6 +1,6 @@
-# Production Architecture & Scalability Plan (100,000 Registered Users)
+﻿# Production Architecture & Scalability Plan (100,000 Registered Users)
 
-> **Important MVP Scope Note:** The current SalesPilot AI MVP runs on a single-node FastAPI + SQLite + local FAISS architecture and has **not** been load-tested for 100,000 users. This document defines the target production architecture required to scale reliably to 100,000 registered users.
+> **Important MVP Scope Note:** The current PropNexa AI MVP runs on a single-node FastAPI + SQLite + local FAISS architecture and has **not** been load-tested for 100,000 users. This document defines the target production architecture required to scale reliably to 100,000 registered users.
 
 ---
 
@@ -24,7 +24,7 @@ A critical capacity-planning distinction is **registered user accounts** versus 
 | **Compute** | Single Uvicorn process | **Stateless Horizontally Scaled FastAPI Pods** running behind Gunicorn/Uvicorn workers |
 | **Autoscaling** | Manual | **Kubernetes Horizontal Pod Autoscaler (HPA)** scaling on CPU, memory, request latency, and active WebSocket/queue depth |
 | **Session Cache** | SQLite `memory_json` | **Redis Cluster** for sub-millisecond active session state, short-term turn buffers, and distributed locks |
-| **Primary Database** | SQLite (`salespilot.db`) | **Managed PostgreSQL** (Primary + Read Replicas, PgBouncer connection pooling, `SERIALIZABLE` / row-level locking `SELECT FOR UPDATE` for slot booking) |
+| **Primary Database** | SQLite (`PropNexa.db`) | **Managed PostgreSQL** (Primary + Read Replicas, PgBouncer connection pooling, `SERIALIZABLE` / row-level locking `SELECT FOR UPDATE` for slot booking) |
 | **Vector Search (RAG)** | Local `faiss-cpu` file | **Dedicated Vector Database** (e.g., **Qdrant**, **Pinecone**, or **PostgreSQL + pgvector**) with tenant metadata filtering and zero-downtime reindexing |
 | **Async Processing** | Synchronous request path | **Message Queue (RabbitMQ / SQS / Redis Streams) + Background Workers** for post-call summary generation, document chunking/embedding, and external CRM webhook sync |
 | **Rate Limiting** | None in MVP | **Redis-backed Sliding Window / Token Bucket Rate Limiter** per API key, tenant, and IP at the API gateway |

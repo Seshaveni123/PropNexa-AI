@@ -1,4 +1,4 @@
-# Setup & Environment Guide
+﻿# Setup & Environment Guide
 
 ## Verified Local Toolchain
 
@@ -17,7 +17,7 @@ Because Python 3.13 is a recent release, AI/ML packages with native C/C++ extens
 Copy `.env.example` to `.env` at the project root (or `backend/.env` — both are automatically discovered regardless of startup directory):
 
 - `GEMINI_API_KEY`: Required for live Gemini LLM calls. Obtain a key from Google AI Studio (`https://aistudio.google.com/`). Never hardcode or commit this key. When missing, `/api/agent/chat` intentionally fails with HTTP `503` (`GEMINI_API_KEY_MISSING`) instead of inventing fake responses.
-- `DATABASE_URL`: Defaults to local SQLite (`sqlite:///./backend/salespilot.db`).
+- `DATABASE_URL`: Defaults to local SQLite (`sqlite:///./backend/PropNexa.db`).
 - `VITE_API_BASE_URL`: Backend API URL consumed by the Vite React frontend (`http://127.0.0.1:8000/api`).
 
 ## Running the Backend API

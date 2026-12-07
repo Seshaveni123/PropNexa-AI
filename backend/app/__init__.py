@@ -1,1 +1,1 @@
-"""SalesPilot AI backend package."""
+﻿"""PropNexa AI backend package."""

@@ -1,1 +1,1 @@
-"""Automated test suite for SalesPilot AI."""
+﻿"""Automated test suite for PropNexa AI."""

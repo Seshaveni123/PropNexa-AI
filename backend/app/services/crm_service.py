@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.models.entities import (
@@ -41,26 +41,11 @@ def _safe_json_list(raw: Optional[str]) -> List[Any]:
         return []
 
 
+from app.services import lead_service
+
+
 def lead_to_response(lead: Lead) -> LeadResponse:
-    return LeadResponse(
-        id=lead.id,
-        name=lead.name,
-        email=lead.email,
-        phone=lead.phone,
-        company=lead.company,
-        company_size=lead.company_size,
-        product_interest=lead.product_interest,
-        budget=lead.budget,
-        requirements=lead.requirements,
-        timeline=lead.timeline,
-        lead_score=lead.lead_score,
-        lead_category=lead.lead_category,
-        sentiment=lead.sentiment,
-        urgency=lead.urgency,
-        objections=_safe_json_list(lead.objections_json),
-        created_at=lead.created_at,
-        updated_at=lead.updated_at,
-    )
+    return lead_service.lead_to_response(lead)
 
 
 def list_leads(db: Session) -> List[LeadResponse]:
@@ -178,7 +163,7 @@ def upsert_lead_from_memory(
     if lead is None and data.get("email"):
         lead = db.query(Lead).filter(Lead.email == data["email"]).first()
     if lead is None:
-        lead = Lead()
+        lead = Lead(agency_id=1)
         db.add(lead)
 
     allowed_fields = (
@@ -196,6 +181,16 @@ def upsert_lead_from_memory(
         val = data.get(field)
         if val:
             setattr(lead, field, val)
+
+    if lead.name and not lead.full_name:
+        lead.full_name = lead.name
+    elif lead.full_name and not lead.name:
+        lead.name = lead.full_name
+
+    if lead.phone and not lead.phone_number:
+        lead.phone_number = lead.phone
+    elif lead.phone_number and not lead.phone:
+        lead.phone = lead.phone_number
 
     # Recompute explainable prototype qualification score whenever lead profile updates
     profile_snapshot = {
@@ -252,12 +247,18 @@ def apply_sentiment_to_session_and_lead(
         db.commit()
 
 
-def list_conversations(db: Session) -> List[ConversationSessionResponse]:
-    sessions = (
-        db.query(ConversationSession)
-        .order_by(ConversationSession.last_message_at.desc())
-        .all()
-    )
+def list_conversations(
+    db: Session, agency_id: Optional[int] = None
+) -> List[ConversationSessionResponse]:
+    query = db.query(ConversationSession)
+    if agency_id is not None:
+        query = query.filter(
+            or_(
+                ConversationSession.agency_id == agency_id,
+                ConversationSession.lead.has(Lead.agency_id == agency_id),
+            )
+        )
+    sessions = query.order_by(ConversationSession.last_message_at.desc()).all()
     results: List[ConversationSessionResponse] = []
     for sess in sessions:
         msg_count = (
@@ -360,9 +361,20 @@ def list_summaries(db: Session) -> List[CallSummaryResponse]:
     ]
 
 
-def get_analytics_overview(db: Session) -> AnalyticsOverviewResponse:
-    leads = db.query(Lead).all()
-    appointments = db.query(Appointment).all()
+def get_analytics_overview(
+    db: Session, agency_id: Optional[int] = None
+) -> AnalyticsOverviewResponse:
+    if agency_id is not None:
+        leads = db.query(Lead).filter(Lead.agency_id == agency_id).all()
+        lead_ids = [l.id for l in leads]
+        appointments = (
+            db.query(Appointment).filter(Appointment.lead_id.in_(lead_ids)).all()
+            if lead_ids
+            else []
+        )
+    else:
+        leads = db.query(Lead).all()
+        appointments = db.query(Appointment).all()
     total_conversations = db.query(func.count(ConversationSession.session_id)).scalar() or 0
 
     total_leads = len(leads)

@@ -1,8 +1,8 @@
-# SalesPilot AI
+# PropNexa AI
 
 **Autonomous AI Sales Voice Agent with Agentic AI, Retrieval-Augmented Generation, Intelligent Lead Qualification, and CRM Automation**
 
-SalesPilot AI is a full-stack B2B sales automation MVP built with **React + TypeScript + Tailwind CSS**, **FastAPI + SQLAlchemy + SQLite**, **Google Gemini tool calling**, **Sentence Transformers + FAISS RAG**, and **Web Speech API voice interaction**.
+PropNexa AI is a full-stack B2B sales automation MVP built with **React + TypeScript + Tailwind CSS**, **FastAPI + SQLAlchemy + SQLite**, **Google Gemini tool calling**, **Sentence Transformers + FAISS RAG**, and **Web Speech API voice interaction**.
 
 ---
 

@@ -5,11 +5,19 @@ import {
   ArrowUpRight,
   AudioWaveform,
   BookOpen,
-  CalendarCheck,
+  Building2,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
   Flame,
+  KeyRound,
   MessageSquare,
   RefreshCw,
+  Tag,
   TrendingUp,
+  UserCheck,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import {
@@ -28,11 +36,14 @@ import { MetricCard } from '../components/MetricCard';
 import { PageHeader } from '../components/PageHeader';
 import { SkeletonCard } from '../components/Skeleton';
 import { apiClient } from '../services/api';
-import type { AnalyticsOverview } from '../types';
+import type { AdminOverviewKPIs, AnalyticsOverview, LeadSummary } from '../types';
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
+  const [adminKpis, setAdminKpis] = useState<AdminOverviewKPIs | null>(null);
+  const [leadSummary, setLeadSummary] = useState<LeadSummary | null>(null);
+  const [pendingApprovals, setPendingApprovals] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,8 +51,18 @@ export const OverviewPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiClient.getAnalyticsOverview();
-      setOverview(data);
+      const [analyticsData, summaryData, propSummary, adminData] = await Promise.all([
+        apiClient.getAnalyticsOverview(),
+        apiClient.getLeadsSummary().catch(() => null),
+        apiClient.getPropertiesSummary().catch(() => null),
+        apiClient.getAdminOverview().catch(() => null),
+      ]);
+      setOverview(analyticsData);
+      setLeadSummary(summaryData);
+      setAdminKpis(adminData);
+      setPendingApprovals(
+        adminData?.pending_property_approvals ?? propSummary?.pending_approvals_count ?? 0
+      );
     } catch (err) {
       setOverview(null);
       setError(
@@ -89,7 +110,7 @@ export const OverviewPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/voice-agent')}
+              onClick={() => navigate('/admin/ai-workspace?mode=voice')}
               className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-zinc-800"
             >
               <AudioWaveform className="h-3.5 w-3.5 text-indigo-400" />
@@ -138,7 +159,35 @@ export const OverviewPage: React.FC = () => {
         <div className="flex shrink-0 flex-wrap gap-2.5">
           <button
             type="button"
-            onClick={() => navigate('/leads')}
+            onClick={() => navigate('/admin/approvals')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-card ${
+              pendingApprovals > 0
+                ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                : 'border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50'
+            }`}
+          >
+            <ClipboardCheck className="h-3.5 w-3.5" />
+            {pendingApprovals} Pending Approval{pendingApprovals === 1 ? '' : 's'}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/admin/bookings')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-card hover:bg-zinc-50"
+          >
+            <CalendarClock className="h-3.5 w-3.5 text-emerald-600" />
+            Bookings ({adminKpis?.pending_bookings ?? 0} Pending)
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/admin/users')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-card hover:bg-zinc-50"
+          >
+            <UserCheck className="h-3.5 w-3.5 text-indigo-600" />
+            Registered Users ({adminKpis?.total_registered_users ?? 0})
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/admin/leads')}
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-card hover:bg-zinc-50"
           >
             <Users className="h-3.5 w-3.5 text-zinc-500" />
@@ -146,7 +195,7 @@ export const OverviewPage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/knowledge-base')}
+            onClick={() => navigate('/admin/knowledge-base')}
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 shadow-card hover:bg-zinc-50"
           >
             <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
@@ -155,60 +204,122 @@ export const OverviewPage: React.FC = () => {
         </div>
       </Card>
 
-      {/* Studio KPI Grid */}
+      {/* Complete 14 Agency Database KPIs */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
+          <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
           <SkeletonCard />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricCard
-            label="Total Leads"
-            value={overview ? overview.total_leads : '—'}
-            sublabel={
-              overview
-                ? `${overview.total_conversations} conversation sessions`
-                : 'Connect API to load CRM count'
-            }
-            icon={Users}
-            accent="indigo"
-          />
-          <MetricCard
-            label="Hot Prospects"
-            value={overview ? overview.hot_leads : '—'}
-            sublabel={
-              overview
-                ? `${overview.warm_leads} warm · ${overview.cold_leads} cold`
-                : 'High-intent qualified leads'
-            }
-            icon={Flame}
-            accent="emerald"
-          />
-          <MetricCard
-            label="Confirmed Demos"
-            value={overview ? overview.confirmed_appointments : '—'}
-            sublabel={
-              overview
-                ? `${overview.total_appointments} total scheduled slots`
-                : 'Synced with scheduling DB'
-            }
-            icon={CalendarCheck}
-            accent="sky"
-          />
-          <MetricCard
-            label="Avg Lead Score"
-            value={overview ? `${overview.average_lead_score}/100` : '—'}
-            sublabel={
-              overview
-                ? `${overview.conversion_rate}% demo conversion rate`
-                : 'Explainable prototype rubric'
-            }
-            icon={TrendingUp}
-            accent="amber"
-          />
+        <div className="space-y-4">
+          {/* Inventory, Submissions & Customer Base */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7">
+            <MetricCard
+              label="Total Properties"
+              value={adminKpis ? adminKpis.total_properties : '—'}
+              sublabel="Full Agency DB"
+              icon={Building2}
+              accent="indigo"
+            />
+            <MetricCard
+              label="Published Live"
+              value={adminKpis ? adminKpis.published_properties : '—'}
+              sublabel="Visible on Marketplace"
+              icon={CheckCircle2}
+              accent="emerald"
+            />
+            <MetricCard
+              label="Pending Approvals"
+              value={adminKpis ? adminKpis.pending_property_approvals : pendingApprovals}
+              sublabel="Awaiting Admin Review"
+              icon={ClipboardCheck}
+              accent="amber"
+            />
+            <MetricCard
+              label="Submitted Sale"
+              value={adminKpis ? adminKpis.submitted_for_sale : '—'}
+              sublabel="Owner Sell Submissions"
+              icon={Tag}
+              accent="indigo"
+            />
+            <MetricCard
+              label="Submitted Rent"
+              value={adminKpis ? adminKpis.submitted_for_rent : '—'}
+              sublabel="Owner Rent Submissions"
+              icon={KeyRound}
+              accent="sky"
+            />
+            <MetricCard
+              label="Registered Users"
+              value={adminKpis ? adminKpis.total_registered_users : '—'}
+              sublabel="Buyers & Property Owners"
+              icon={Users}
+              accent="emerald"
+            />
+            <MetricCard
+              label="New Users (7d)"
+              value={adminKpis ? adminKpis.new_users : '—'}
+              sublabel="Recent Signups"
+              icon={UserPlus}
+              accent="sky"
+            />
+          </div>
+
+          {/* CRM Enquiries, Lead Temperature & Site Visit Bookings */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-7">
+            <MetricCard
+              label="Total Enquiries"
+              value={adminKpis ? adminKpis.total_enquiries : leadSummary?.total_leads ?? '—'}
+              sublabel="Inbound CRM Leads"
+              icon={MessageSquare}
+              accent="indigo"
+            />
+            <MetricCard
+              label="New Leads"
+              value={adminKpis ? adminKpis.new_leads : leadSummary?.new_leads ?? '—'}
+              sublabel="Awaiting First Touch"
+              icon={Clock}
+              accent="sky"
+            />
+            <MetricCard
+              label="HOT Leads"
+              value={adminKpis ? adminKpis.hot_leads : leadSummary?.hot_leads ?? '—'}
+              sublabel="High Purchase Intent"
+              icon={Flame}
+              accent="emerald"
+            />
+            <MetricCard
+              label="WARM Leads"
+              value={adminKpis ? adminKpis.warm_leads : leadSummary?.warm_leads ?? '—'}
+              sublabel="Active Follow-Up"
+              icon={TrendingUp}
+              accent="amber"
+            />
+            <MetricCard
+              label="COLD Leads"
+              value={adminKpis ? adminKpis.cold_leads : leadSummary?.cold_leads ?? '—'}
+              sublabel="Early Exploration"
+              icon={Activity}
+              accent="sky"
+            />
+            <MetricCard
+              label="Pending Bookings"
+              value={adminKpis ? adminKpis.pending_bookings : '—'}
+              sublabel="Needs Confirmation"
+              icon={CalendarClock}
+              accent="amber"
+            />
+            <MetricCard
+              label="Upcoming Visits"
+              value={adminKpis ? adminKpis.upcoming_site_visits : '—'}
+              sublabel="Scheduled Walkthroughs"
+              icon={CheckCircle2}
+              accent="emerald"
+            />
+          </div>
         </div>
       )}
 
@@ -226,7 +337,7 @@ export const OverviewPage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/analytics')}
+              onClick={() => navigate('/admin/analytics')}
               className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
             >
               Deep Analytics
@@ -265,7 +376,7 @@ export const OverviewPage: React.FC = () => {
               action={
                 <button
                   type="button"
-                  onClick={() => navigate('/voice-agent')}
+                  onClick={() => navigate('/admin/ai-workspace?mode=voice')}
                   className="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
                 >
                   <AudioWaveform className="h-3.5 w-3.5 text-indigo-400" />

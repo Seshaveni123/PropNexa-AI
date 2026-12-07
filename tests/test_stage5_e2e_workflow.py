@@ -194,6 +194,23 @@ def test_complete_multi_turn_voice_sales_workflow_and_conflict_handling(tmp_path
     app.dependency_overrides[get_orchestrator] = lambda: orchestrator
 
     with TestClient(app) as client:
+        reg_resp = client.post(
+            "/api/auth/register",
+            json={
+                "name": "Stage 5 Admin",
+                "email": "stage5@propnexa.ai",
+                "company": "PropNexa Realty",
+                "password": "Stage5Password123",
+            },
+        )
+        assert reg_resp.status_code == 201
+        login_resp = client.post(
+            "/api/auth/login",
+            json={"email": "stage5@propnexa.ai", "password": "Stage5Password123"},
+        )
+        assert login_resp.status_code == 200
+        client.headers["Authorization"] = f"Bearer {login_resp.json()['access_token']}"
+
         session_id = "voice_sess_e2e"
 
         # Turn 1

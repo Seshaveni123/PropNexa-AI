@@ -1,4 +1,4 @@
-# SalesPilot AI — System Architecture Diagrams
+﻿# PropNexa AI — System Architecture Diagrams
 
 ## 1. MVP End-to-End Architecture
 
@@ -26,7 +26,7 @@ flowchart LR
 
     Tools -->|Cosine Similarity Top-K| FAISS["FAISS IndexFlatIP\n+ all-MiniLM-L6-v2"]
     FAISS -->|Reads Chunks| KB["knowledge_base/*.md"]
-    Tools -->|SQLAlchemy ORM| DB[("SQLite MVP DB\nsalespilot.db")]
+    Tools -->|SQLAlchemy ORM| DB[("SQLite MVP DB\nPropNexa.db")]
     Orch -->|Session Memory & Transcripts| DB
 ```
 

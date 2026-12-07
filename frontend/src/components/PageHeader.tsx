@@ -17,7 +17,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && (
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-600">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-propnexa-600">
             {eyebrow}
           </p>
         )}

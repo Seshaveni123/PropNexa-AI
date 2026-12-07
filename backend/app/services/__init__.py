@@ -1,1 +1,1 @@
-"""Business service layer for SalesPilot AI."""
+﻿"""Business service layer for PropNexa AI."""

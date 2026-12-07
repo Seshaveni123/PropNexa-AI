@@ -1,0 +1,146 @@
+[
+  {
+    "chunk_id": "integrations_and_faq__chunk_0",
+    "document_id": "integrations_and_faq",
+    "document_name": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "content": "# SalesPilot AI \u2014 Integrations, Onboarding & FAQ\n\n## CRM & Calendar Integrations\n- **Built-in CRM:** Works out of the box with no external CRM required; stores leads, qualification scores, transcripts, and call summaries.\n- **External CRM Sync (Growth & Enterprise):** REST APIs and webhook connectors allow exporting qualified leads and call summaries to HubSpot, Salesforce, and Pipedrive."
+  },
+  {
+    "chunk_id": "integrations_and_faq__chunk_1",
+    "document_id": "integrations_and_faq",
+    "document_name": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "content": "rting qualified leads and call summaries to HubSpot, Salesforce, and Pipedrive.\n- **Scheduling:** Built-in double-booking-safe slot management during demo calls; Enterprise tiers also support Google Calendar and Microsoft 365 availability sync."
+  },
+  {
+    "chunk_id": "integrations_and_faq__chunk_2",
+    "document_id": "integrations_and_faq",
+    "document_name": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "content": "erprise tiers also support Google Calendar and Microsoft 365 availability sync.\n\n## Onboarding Timeline\n- **Starter & Growth:** Self-serve setup takes under 30 minutes by uploading product PDFs/Markdown docs and configuring business hours.\n- **Enterprise:** Typical rollout takes 2 to 4 weeks, including SSO setup, custom CRM field mapping, and sales playbook calibration."
+  },
+  {
+    "chunk_id": "integrations_and_faq__chunk_3",
+    "document_id": "integrations_and_faq",
+    "document_name": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "content": "including SSO setup, custom CRM field mapping, and sales playbook calibration.\n\n## Frequently Asked Questions\n- **Does SalesPilot AI replace human account executives?**\n  No. SalesPilot AI handles repetitive inbound product Q&A, early discovery, lead scoring, and demo booking so human Account Executives can focus on closing qualified opportunities.\n- **What happens if a prospect asks something not in the documents?**"
+  },
+  {
+    "chunk_id": "integrations_and_faq__chunk_4",
+    "document_id": "integrations_and_faq",
+    "document_name": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "content": "tunities.\n- **What happens if a prospect asks something not in the documents?**\n  SalesPilot AI is instructed to admit when specific details are unavailable in the knowledge base and offer to connect the prospect with a human specialist during a scheduled demo.\n- **Can we customize qualification rules?**\n  Yes. Qualification weights for budget, timeline, urgency, and company fit can be adjusted in Python/configuration to match your sales team's Ideal Customer Profile (ICP)."
+  },
+  {
+    "chunk_id": "pricing_tiers__chunk_0",
+    "document_id": "pricing_tiers",
+    "document_name": "pricing_tiers.md",
+    "title": "SalesPilot AI \u2014 Pricing Plans & Packaging",
+    "category": "Pricing",
+    "content": "# SalesPilot AI \u2014 Pricing Plans & Packaging\n\nAll SalesPilot AI subscriptions include access to the web CRM workspace, conversation transcript logging, and rule-based lead qualification.\n\n## Plan Tiers\n\n### 1. Starter Plan \u2014 $299 / month\n- Up to 500 AI sales conversations per month.\n- Up to 3 sales team seats.\n- Standard Knowledge Base indexing (up to 25 documents).\n- Automated lead capture and email/calendar demo booking.\n- Email support with 24-hour SLA."
+  },
+  {
+    "chunk_id": "pricing_tiers__chunk_1",
+    "document_id": "pricing_tiers",
+    "document_name": "pricing_tiers.md",
+    "title": "SalesPilot AI \u2014 Pricing Plans & Packaging",
+    "category": "Pricing",
+    "content": "lead capture and email/calendar demo booking.\n- Email support with 24-hour SLA.\n\n### 2. Growth Plan \u2014 $899 / month (Most Popular)\n- Up to 2,500 AI sales conversations per month.\n- Up to 15 sales team seats.\n- Advanced Knowledge Base indexing (up to 250 documents).\n- Real-time text sentiment and objection detection.\n- Automated AI call summaries and CRM webhook sync.\n- Priority chat and email support (4-hour SLA)."
+  },
+  {
+    "chunk_id": "pricing_tiers__chunk_2",
+    "document_id": "pricing_tiers",
+    "document_name": "pricing_tiers.md",
+    "title": "SalesPilot AI \u2014 Pricing Plans & Packaging",
+    "category": "Pricing",
+    "content": "summaries and CRM webhook sync.\n- Priority chat and email support (4-hour SLA).\n\n### 3. Enterprise Plan \u2014 Custom Pricing (Starting at $2,400 / month)\n- Unlimited or high-volume custom conversation tiers (10,000+ monthly conversations).\n- Unlimited team seats and role-based access control (RBAC).\n- Dedicated vector index isolation and PostgreSQL deployment option.\n- Custom CRM integrations (Salesforce, HubSpot, Zoho) and dedicated telephony connectors."
+  },
+  {
+    "chunk_id": "pricing_tiers__chunk_3",
+    "document_id": "pricing_tiers",
+    "document_name": "pricing_tiers.md",
+    "title": "SalesPilot AI \u2014 Pricing Plans & Packaging",
+    "category": "Pricing",
+    "content": "RM integrations (Salesforce, HubSpot, Zoho) and dedicated telephony connectors.\n- SOC 2 Type II compliance package, SSO/SAML, and dedicated Solutions Engineer.\n\n## Billing & Trials\n- Annual billing receives a 15% discount compared to monthly billing.\n- A 14-day guided pilot is available for qualified Growth and Enterprise prospects.\n- No setup fee for Starter or Growth; Enterprise onboarding includes white-glove knowledge base tuning."
+  },
+  {
+    "chunk_id": "product_overview__chunk_0",
+    "document_id": "product_overview",
+    "document_name": "product_overview.md",
+    "title": "SalesPilot AI \u2014 Product Overview & Capabilities",
+    "category": "Product",
+    "content": "# SalesPilot AI \u2014 Product Overview & Capabilities\n\nSalesPilot AI is an autonomous B2B revenue and inbound sales assistant platform built for high-velocity SaaS and enterprise sales teams.\n\n## Core Capabilities\n- **Autonomous Voice & Text Engagement:** Answers inbound prospect questions conversationally, handles common product objections, and asks structured discovery questions."
+  },
+  {
+    "chunk_id": "product_overview__chunk_1",
+    "document_id": "product_overview",
+    "document_name": "product_overview.md",
+    "title": "SalesPilot AI \u2014 Product Overview & Capabilities",
+    "category": "Product",
+    "content": "ly, handles common product objections, and asks structured discovery questions.\n- **Knowledge-Grounded Responses (RAG):** Retrieves verified product, pricing, and security facts directly from indexed company documentation before responding, preventing fabricated product claims.\n- **Intelligent Lead Qualification:** Captures prospect name, company, headcount, requirements, budget, and timeline, scoring prospects into HOT, WARM, and COLD tiers using transparent prototype qualification rules."
+  },
+  {
+    "chunk_id": "product_overview__chunk_2",
+    "document_id": "product_overview",
+    "document_name": "product_overview.md",
+    "title": "SalesPilot AI \u2014 Product Overview & Capabilities",
+    "category": "Product",
+    "content": "into HOT, WARM, and COLD tiers using transparent prototype qualification rules.\n- **Automated Appointment Scheduling:** Checks real-time calendar slot availability, prevents double booking, and records confirmed product demos linked directly to CRM lead records.\n- **CRM & Call Summary Automation:** Automatically creates and updates lead profiles, logs multi-turn transcripts, and generates structured post-call executive summaries."
+  },
+  {
+    "chunk_id": "product_overview__chunk_3",
+    "document_id": "product_overview",
+    "document_name": "product_overview.md",
+    "title": "SalesPilot AI \u2014 Product Overview & Capabilities",
+    "category": "Product",
+    "content": "multi-turn transcripts, and generates structured post-call executive summaries.\n\n## Supported Channels\n- Browser-based Web Voice Interface (Web Speech API compatible in Chrome and Edge).\n- Web Chat / Text Console with instant synchronization to the CRM workspace.\n- Dedicated Telephony/SIP & Enterprise STT/TTS adapters (available on Enterprise plans)."
+  },
+  {
+    "chunk_id": "security_and_compliance__chunk_0",
+    "document_id": "security_and_compliance",
+    "document_name": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "content": "# SalesPilot AI \u2014 Security, Privacy & Compliance\n\nSalesPilot AI is designed with strict data protection and enterprise governance practices.\n\n## Data Security & Encryption\n- **Encryption in Transit:** All API and dashboard traffic uses TLS 1.2+ HTTPS encryption in production deployments.\n- **Encryption at Rest:** Production PostgreSQL databases and object storage volumes use AES-256 encryption."
+  },
+  {
+    "chunk_id": "security_and_compliance__chunk_1",
+    "document_id": "security_and_compliance",
+    "document_name": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "content": "duction PostgreSQL databases and object storage volumes use AES-256 encryption.\n- **API Key & Secret Management:** Third-party LLM keys and database credentials are stored exclusively in environment secrets managers and never logged or exposed in client responses."
+  },
+  {
+    "chunk_id": "security_and_compliance__chunk_2",
+    "document_id": "security_and_compliance",
+    "document_name": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "content": "n environment secrets managers and never logged or exposed in client responses.\n\n## Privacy & AI Governance\n- **No Training on Customer Data:** Customer conversation transcripts, CRM records, and uploaded knowledge base documents are never used to train public foundation models.\n- **PII Handling:** Personally identifiable information (names, emails, phone numbers) is stored strictly for CRM workflow fulfillment and supports configurable retention policies."
+  },
+  {
+    "chunk_id": "security_and_compliance__chunk_3",
+    "document_id": "security_and_compliance",
+    "document_name": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "content": "ctly for CRM workflow fulfillment and supports configurable retention policies.\n- **Grounded Factuality:** The AI assistant only cites product specifications and pricing present in the approved Knowledge Base and explicitly states when information is unavailable."
+  },
+  {
+    "chunk_id": "security_and_compliance__chunk_4",
+    "document_id": "security_and_compliance",
+    "document_name": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "content": "approved Knowledge Base and explicitly states when information is unavailable.\n\n## Compliance Roadmap & Standards\n- Enterprise plans include SOC 2 Type II audit documentation, GDPR Data Processing Agreements (DPA), and configurable data residency options (US and EU).\n- SAML 2.0 Single Sign-On (Okta, Azure AD, Google Workspace) is supported on Enterprise deployments."
+  }
+]

@@ -2,10 +2,55 @@ import json
 import os
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Dict, List, Protocol
+from typing import Any, Dict, List, Optional, Protocol
 
-import faiss
 import numpy as np
+
+try:
+    import faiss
+except Exception:
+    class _NumpyIndexFlatIP:
+        def __init__(self, dim: int):
+            self.dim = dim
+            self.vectors = np.empty((0, dim), dtype=np.float32)
+
+        def add(self, x: np.ndarray):
+            if self.vectors.shape[0] == 0:
+                self.vectors = x.copy().astype(np.float32)
+            else:
+                self.vectors = np.vstack([self.vectors, x.astype(np.float32)])
+
+        def search(self, q: np.ndarray, k: int):
+            if self.vectors.shape[0] == 0:
+                return np.array([[]], dtype=np.float32), np.array([[]], dtype=np.int64)
+            sims = np.dot(q, self.vectors.T)
+            k = min(k, self.vectors.shape[0])
+            indices = np.argsort(-sims, axis=1)[:, :k]
+            distances = np.take_along_axis(sims, indices, axis=1)
+            return distances, indices
+
+    class _FaissFallback:
+        IndexFlatIP = _NumpyIndexFlatIP
+
+        @staticmethod
+        def normalize_L2(x: np.ndarray):
+            norms = np.linalg.norm(x, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            x /= norms
+
+        @staticmethod
+        def write_index(idx, filepath):
+            np.save(str(filepath), idx.vectors)
+
+        @staticmethod
+        def read_index(filepath):
+            vecs = np.load(str(filepath))
+            dim = vecs.shape[1] if vecs.ndim > 1 else 1
+            idx = _NumpyIndexFlatIP(dim)
+            idx.vectors = vecs
+            return idx
+
+    faiss = _FaissFallback()
 
 from app.rag.document_loader import (
     DocumentChunk,
@@ -56,7 +101,7 @@ class SentenceTransformerEmbedder:
 
 
 class FAISSVectorStore:
-    """Manages FAISS index persistence, chunk metadata, and cosine similarity search."""
+    """Manages FAISS index persistence, chunk metadata, and cosine similarity search for an agency."""
 
     def __init__(
         self,
@@ -65,9 +110,19 @@ class FAISSVectorStore:
         embedder: EmbedderProtocol,
         chunk_size: int = 500,
         chunk_overlap: int = 80,
+        agency_id: Optional[int] = None,
     ):
-        self.index_dir = Path(index_dir)
-        self.kb_dir = Path(kb_dir)
+        self.raw_index_dir = Path(index_dir)
+        self.raw_kb_dir = Path(kb_dir)
+        self.agency_id = agency_id
+
+        if agency_id is not None:
+            self.index_dir = self.raw_index_dir / f"agency_{agency_id}"
+            self.kb_dir = self.raw_kb_dir / f"agency_{agency_id}"
+        else:
+            self.index_dir = self.raw_index_dir
+            self.kb_dir = self.raw_kb_dir
+
         self.embedder = embedder
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
@@ -97,16 +152,26 @@ class FAISSVectorStore:
 
     def build_index(self) -> int:
         """Load documents from kb_dir, compute embeddings, and persist FAISS index."""
+        self.kb_dir.mkdir(parents=True, exist_ok=True)
         docs_meta, chunks = load_knowledge_documents(
             self.kb_dir,
             chunk_size=self.chunk_size,
             chunk_overlap=self.chunk_overlap,
+            agency_id=self.agency_id or 1,
         )
         self._documents = docs_meta
         self._chunks = chunks
 
         if not chunks:
             self._index = None
+            if self.index_file.exists():
+                try:
+                    self.index_file.unlink()
+                except OSError:
+                    pass
+            self.index_dir.mkdir(parents=True, exist_ok=True)
+            self.chunks_file.write_text("[]", encoding="utf-8")
+            self.documents_file.write_text("[]", encoding="utf-8")
             return 0
 
         vectors = self.embedder.encode([c.content for c in chunks])
@@ -134,12 +199,18 @@ class FAISSVectorStore:
         """Load an existing FAISS index and metadata from disk."""
         if not self.is_persisted():
             return False
-        self._index = faiss.read_index(str(self.index_file))
-        raw_chunks = json.loads(self.chunks_file.read_text(encoding="utf-8"))
-        raw_docs = json.loads(self.documents_file.read_text(encoding="utf-8"))
-        self._chunks = [DocumentChunk(**item) for item in raw_chunks]
-        self._documents = [KnowledgeDocumentMeta(**item) for item in raw_docs]
-        return True
+        try:
+            self._index = faiss.read_index(str(self.index_file))
+            raw_chunks = json.loads(self.chunks_file.read_text(encoding="utf-8"))
+            raw_docs = json.loads(self.documents_file.read_text(encoding="utf-8"))
+            self._chunks = [DocumentChunk(**item) for item in raw_chunks]
+            self._documents = [KnowledgeDocumentMeta(**item) for item in raw_docs]
+            return True
+        except Exception:
+            self._index = None
+            self._chunks = []
+            self._documents = []
+            return False
 
     def ensure_loaded(self) -> None:
         if self._index is not None and self._chunks:
@@ -156,11 +227,21 @@ class FAISSVectorStore:
             self.kb_dir,
             chunk_size=self.chunk_size,
             chunk_overlap=self.chunk_overlap,
+            agency_id=self.agency_id or 1,
         )
         return [asdict(d) for d in docs_meta]
 
+    def delete_document(self, filename: str) -> bool:
+        """Delete document file and rebuild index."""
+        target = self.kb_dir / Path(filename).name
+        if target.exists() and target.is_file():
+            target.unlink()
+            self.build_index()
+            return True
+        return False
+
     def search(
-        self, query: str, top_k: int = 4, min_score: float = 0.22
+        self, query: str, top_k: int = 4, min_score: float = 0.20
     ) -> Dict[str, Any]:
         """Search indexed chunks by cosine similarity."""
         cleaned = query.strip()
@@ -188,6 +269,9 @@ class FAISSVectorStore:
             if clipped_score < min_score:
                 continue
             chunk = self._chunks[idx]
+            # Defense-in-depth: If store is agency-scoped, verify agency matches
+            if self.agency_id is not None and chunk.agency_id != self.agency_id:
+                continue
             sources.append(
                 {
                     "document_name": chunk.document_name,

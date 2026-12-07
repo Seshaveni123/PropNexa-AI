@@ -61,7 +61,26 @@ def generate_and_save_summary(
         else:
             resolved_next_action = "Share product documentation and qualify budget/timeline."
 
+    props_discussed: List[str] = []
+    questions_raised: List[str] = []
+    for msg in session.messages:
+        if msg.role in ("user", "buyer") and "?" in msg.content:
+            q_clean = msg.content.strip()
+            if q_clean not in questions_raised:
+                questions_raised.append(q_clean)
+        if hasattr(msg, "embedded_properties_json") and msg.embedded_properties_json:
+            try:
+                emb = json.loads(msg.embedded_properties_json)
+                if isinstance(emb, list):
+                    for p in emb:
+                        title = p.get("title") or p.get("property_title")
+                        if title and title not in props_discussed:
+                            props_discussed.append(title)
+            except Exception:
+                pass
+
     summary = CallSummary(
+        agency_id=session.agency_id,
         session_id=session_id,
         lead_id=lead.id if lead else None,
         customer_name=(lead.name if lead else None) or memory.get("name"),
@@ -73,6 +92,8 @@ def generate_and_save_summary(
         lead_score=lead.lead_score if lead else None,
         lead_category=lead.lead_category if lead else None,
         objections_json=json.dumps(objections),
+        properties_discussed_json=json.dumps(props_discussed),
+        questions_raised_json=json.dumps(questions_raised),
         next_action=resolved_next_action,
         appointment_status=appointment_status,
     )

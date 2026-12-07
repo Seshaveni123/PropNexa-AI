@@ -3,39 +3,133 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-brand: 13 148 136;
+    --color-accent: 217 119 6;
+  }
+
   html {
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #f8f9fb;
-    background-image: radial-gradient(
-      ellipse 75% 45% at 50% -15%,
-      rgba(99, 102, 241, 0.08),
-      transparent 70%
-    );
-    color: #09090b;
+    @apply bg-canvas text-slate-900 font-sans;
+    background-image: radial-gradient(ellipse 100% 60% at 50% -5%, rgba(13,148,136,0.06) 0%, transparent 65%);
+    min-height: 100vh;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-slate-200 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-slate-300; }
+}
+
+@layer components {
+  /* ——— PropNexa gradient text ——— */
+  .text-gradient-propnexa {
+    @apply bg-gradient-propnexa bg-clip-text text-transparent;
+  }
+
+  /* ——— Glass morphism card ——— */
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-xl border border-white/60 shadow-card rounded-2xl;
+  }
+
+  /* ——— Feature card hover ——— */
+  .feature-card {
+    @apply bg-white border border-slate-100 rounded-2xl shadow-card
+           transition-all duration-300 ease-out
+           hover:-translate-y-1 hover:shadow-elevated hover:border-propnexa-100;
+  }
+
+  /* ——— PropNexa primary button ——— */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-gradient-propnexa text-white font-semibold
+           px-5 py-2.5 rounded-xl shadow-glow-sm
+           transition-all duration-200 ease-out
+           hover:shadow-glow hover:scale-[1.02]
+           active:scale-[0.98]
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none;
+  }
+
+  /* ——— Secondary / ghost button ——— */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-white text-propnexa-600 font-semibold
+           border border-propnexa-200 px-5 py-2.5 rounded-xl
+           transition-all duration-200 ease-out
+           hover:bg-propnexa-50 hover:border-propnexa-400
+           active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           text-slate-600 font-medium px-4 py-2 rounded-lg
+           transition-colors duration-150
+           hover:bg-slate-100 hover:text-slate-900;
+  }
+
+  /* ——— Form inputs ——— */
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white
+           text-sm text-slate-900 placeholder:text-slate-400
+           focus:outline-none focus:ring-2 focus:ring-propnexa-500/30 focus:border-propnexa-500
+           transition-all duration-150;
+  }
+
+  /* ——— Animated dot ——— */
+  .live-dot {
+    @apply w-2 h-2 rounded-full bg-emerald-500;
+    animation: live-pulse 2s ease-in-out infinite;
+  }
+
+  /* ——— Noise texture overlay ——— */
+  .noise-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+
+  /* ——— Section container ——— */
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* ——— Loading skeleton ——— */
+  .skeleton {
+    @apply bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200;
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@layer utilities {
+  .animation-delay-100 { animation-delay: 100ms; }
+  .animation-delay-200 { animation-delay: 200ms; }
+  .animation-delay-300 { animation-delay: 300ms; }
+  .animation-delay-400 { animation-delay: 400ms; }
+  .animation-delay-500 { animation-delay: 500ms; }
+
+  .opacity-0-init {
+    opacity: 0;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
-::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

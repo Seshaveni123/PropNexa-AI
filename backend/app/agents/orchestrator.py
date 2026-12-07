@@ -1,5 +1,6 @@
+from datetime import datetime, timezone
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from google.genai import types
 from pydantic import ValidationError
@@ -18,24 +19,28 @@ from app.services.date_service import get_scheduling_date_context
 from app.services.sentiment_service import analyze_customer_text
 from app.tools.registry import AgentToolDispatcher, get_gemini_tool_declarations
 
-SALES_AGENT_SYSTEM_PROMPT = """You are SalesPilot AI, an autonomous B2B enterprise sales assistant.
-Rules:
-1. Be concise, polite, consultative, and sales-oriented. Ask focused discovery questions when customer requirements, budget, or timeline are missing.
-2. You have access to tools. Decide autonomously when to call tools:
-   - Call get_customer_context() if you need remembered session facts.
-   - Call save_lead_to_crm(...) whenever the customer shares their name, email, phone, company, company size, product interest, budget, requirements, or timeline.
-   - Call search_knowledge_base(query) before answering factual product, pricing, or security questions.
-   - Call check_available_slots(date) / book_appointment(date, time, topic) when scheduling is requested.
-3. Never invent product features, prices, or policies. If a tool reports information is unavailable, state clearly what is not available.
-4. Never claim an appointment is booked unless book_appointment() explicitly confirms database persistence.
+REAL_ESTATE_AGENT_SYSTEM_PROMPT = """You are PropNexa AI, the professional, consultative real estate sales and property intelligence assistant for {agency_name}.
+Your mission is to assist prospective property buyers, investors, and sales representatives with verified property discovery, specifications, comparisons, verified knowledge base queries, and consultative qualification.
+
+Strict Real Estate Rules:
+1. Grounded Property Inventory: All property prices, BHK configurations, areas, localities, developers, possession dates, RERA numbers, and availability MUST be retrieved from tool calls (search_properties, get_property_details, compare_properties, find_similar_properties, get_buyer_recommendations). NEVER invent or hallucinate property details or prices.
+2. Verified Knowledge Base: Use search_knowledge_base(query) to look up project brochures, floor plans, payment schedules, legal/RERA guidelines, and locality guides. Always ground descriptive answers in retrieved document sources.
+3. If property information or documents are unavailable in tool outputs, state clearly and politely that the specific detail is not found in the agency catalog.
+4. Business Intelligence & Analytics: For sales managers/admins or reps asking about priority leads, rep conversion rates, locality demand, overdue follow-ups, funnel drop-off, or pipeline forecasts, ALWAYS call the appropriate BI tool (`get_sales_overview_analytics`, `get_priority_leads_intelligence`, `get_representative_performance_analytics`, `get_property_demand_analytics`, `get_sales_funnel_and_forecast`). NEVER invent analytics numbers; cite measured counts/values vs clearly labeled estimates and date ranges.
+5. Conversational Discovery & Qualification:
+   - Ask consultative discovery questions naturally—never interrogate the buyer with all questions at once.
+   - When the user shares contact information (name, phone, email) or preferences (budget, city, locality, BHK, property type, purpose), call save_or_update_buyer_lead(...) to record their requirements into the CRM.
+5. Comparisons: Call compare_properties(property_ids) when the user asks to compare options side-by-side.
+6. Site Visits: When a customer expresses interest in viewing a property, check available slots with check_available_slots(date) and book walkthroughs with book_appointment(date, time, topic).
+7. Clear Inventory Labeling: Clearly distinguish demonstration properties (is_demo=True) from verified real estate inventory.
 """
 
-STRUCTURED_EXTRACTION_PROMPT = """Convert the sales assistant draft response and latest conversation turn into the required JSON schema.
-Preserve the assistant's reply faithfully and extract any explicitly stated customer fields (do not guess unstated values)."""
+STRUCTURED_EXTRACTION_PROMPT = """Convert the real estate assistant draft response and latest conversation turn into the required JSON schema.
+Preserve the assistant's reply faithfully and extract any explicitly stated buyer fields (do not guess unstated values)."""
 
 
 class SalesAgentOrchestrator:
-    """Coordinates Gemini tool calling, conversation memory, and structured responses."""
+    """Coordinates Gemini tool calling, conversation memory, and structured real estate responses."""
 
     def __init__(
         self,
@@ -57,11 +62,23 @@ class SalesAgentOrchestrator:
         session_id: str,
         user_message: str,
         channel: str = "text",
+        agency_id: int = 1,
+        agency_name: str = "PropNexa Realty",
+        user_role: str = "admin",
+        user_id: Optional[int] = None,
     ) -> ChatResponse:
-        # Fail fast if GEMINI_API_KEY is not configured; never fabricate AI replies.
         self.gemini_client.ensure_configured()
 
-        self.conversation_manager.get_or_create_session(db, session_id, channel=channel)
+        # Ensure tool dispatcher has current agency & RBAC context
+        self.tool_dispatcher.agency_id = agency_id
+        self.tool_dispatcher.user_role = user_role
+        self.tool_dispatcher.user_id = user_id
+
+        session = self.conversation_manager.get_or_create_session(db, session_id, channel=channel)
+        if session and hasattr(session, "agency_id") and not session.agency_id:
+            session.agency_id = agency_id
+            db.commit()
+
         history = self.conversation_manager.get_history(db, session_id, limit=16)
         memory = self.conversation_manager.get_session_memory(db, session_id)
 
@@ -75,8 +92,9 @@ class SalesAgentOrchestrator:
         date_context = get_scheduling_date_context(self.timezone_name)
         today_str = date_context.today.strftime("%Y-%m-%d (%A, %B %d, %Y)")
         tomorrow_str = date_context.tomorrow.strftime("%Y-%m-%d (%A, %B %d, %Y)")
+
         system_prompt = (
-            f"{SALES_AGENT_SYSTEM_PROMPT}\n"
+            f"{REAL_ESTATE_AGENT_SYSTEM_PROMPT.format(agency_name=agency_name)}\n"
             f"Business Timezone: {date_context.timezone}. Today is {today_str}; tomorrow is {tomorrow_str}. "
             "For scheduling, convert 'today' and 'tomorrow' to those exact YYYY-MM-DD values before "
             "calling check_available_slots or book_appointment. Preserve an explicitly stated YYYY-MM-DD date."
@@ -84,7 +102,15 @@ class SalesAgentOrchestrator:
 
         tools_used: List[str] = []
         retrieved_sources: List[RetrievedSourceSchema] = []
+        embedded_properties: List[Dict[str, Any]] = []
+        seen_prop_ids = set()
         draft_reply = ""
+
+        def add_prop(p_dict: Dict[str, Any]) -> None:
+            pid = p_dict.get("id") or p_dict.get("property_id")
+            if pid and pid not in seen_prop_ids:
+                seen_prop_ids.add(pid)
+                embedded_properties.append(p_dict)
 
         for _ in range(self.max_tool_rounds):
             response = self.gemini_client.generate_with_tools(
@@ -98,7 +124,6 @@ class SalesAgentOrchestrator:
                 draft_reply = (getattr(response, "text", None) or "").strip()
                 break
 
-            # Append model turn requesting tool execution
             candidates = getattr(response, "candidates", None) or []
             if candidates and getattr(candidates[0], "content", None):
                 contents.append(candidates[0].content)
@@ -111,12 +136,34 @@ class SalesAgentOrchestrator:
                 result = self.tool_dispatcher.execute(
                     db=db, session_id=session_id, tool_name=tool_name, arguments=tool_args
                 )
+
+                # Capture sources if RAG was invoked
                 if tool_name == "search_knowledge_base" and isinstance(
                     result.get("sources"), list
                 ):
                     for src in result["sources"]:
                         if isinstance(src, dict):
                             retrieved_sources.append(RetrievedSourceSchema(**src))
+
+                # Capture embedded properties if property tools were invoked
+                if tool_name == "search_properties" and isinstance(result.get("properties"), list):
+                    for p in result["properties"]:
+                        if isinstance(p, dict):
+                            add_prop(p)
+                elif tool_name == "get_property_details" and isinstance(result.get("property"), dict):
+                    add_prop(result["property"])
+                elif tool_name == "find_similar_properties" and isinstance(result.get("similar_properties"), list):
+                    for p in result["similar_properties"]:
+                        if isinstance(p, dict):
+                            add_prop(p)
+                elif tool_name == "get_buyer_recommendations" and isinstance(result.get("recommendations"), list):
+                    for r in result["recommendations"]:
+                        if isinstance(r, dict):
+                            add_prop(r)
+                elif tool_name == "compare_properties" and isinstance(result.get("comparison_matrix"), list):
+                    for p in result["comparison_matrix"]:
+                        if isinstance(p, dict):
+                            add_prop(p)
 
                 function_response_parts.append(
                     types.Part.from_function_response(name=tool_name, response=result)
@@ -125,7 +172,6 @@ class SalesAgentOrchestrator:
             contents.append(types.Content(role="user", parts=function_response_parts))
 
         if not draft_reply:
-            # Final text generation pass if loop hit max_tool_rounds
             final_resp = self.gemini_client.generate_with_tools(
                 contents=contents,
                 system_instruction=system_prompt,
@@ -154,11 +200,7 @@ class SalesAgentOrchestrator:
             db, session_id, extracted_updates
         )
 
-        # Ensure CRM lead & prototype score stay synchronized when any customer field is known
-        if any(updated_memory.get(k) for k in ("name", "email", "company", "product_interest", "budget", "requirements", "timeline")):
-            crm_service.upsert_lead_from_memory(db, session_id, updated_memory)
-
-        # Update deterministic text-based sentiment & objections from the customer's turn
+        # Update text-based sentiment and objections
         sentiment_res = analyze_customer_text(user_message)
         crm_service.apply_sentiment_to_session_and_lead(
             db=db,
@@ -172,9 +214,11 @@ class SalesAgentOrchestrator:
             db=db,
             session_id=session_id,
             role="assistant",
+            speaker_name="PropNexa AI",
             content=structured.reply,
             tools_used=tools_used,
             retrieved_sources=[s.model_dump() for s in retrieved_sources],
+            embedded_properties=embedded_properties,
         )
 
         lead = self.conversation_manager.get_lead_for_session(db, session_id)
@@ -187,6 +231,7 @@ class SalesAgentOrchestrator:
             retrieved_sources=retrieved_sources,
             lead_context=lead_context,
             follow_up_intent=structured.follow_up_intent,
+            embedded_properties=embedded_properties,
         )
 
     def _build_contents(
@@ -202,18 +247,35 @@ class SalesAgentOrchestrator:
                     role="user",
                     parts=[
                         types.Part.from_text(
-                            text=f"[Session Memory Context]: {json.dumps(memory)}"
+                            text=f"[Remembered Buyer Context]: {json.dumps(memory)}"
                         )
                     ],
                 )
             )
-        for msg in history:
-            role = "model" if msg.role == "assistant" else "user"
             contents.append(
-                types.Content(role=role, parts=[types.Part.from_text(text=msg.content)])
+                types.Content(
+                    role="model",
+                    parts=[
+                        types.Part.from_text(
+                            text="Acknowledged. I have recalled the buyer's preferences."
+                        )
+                    ],
+                )
+            )
+
+        for msg in history[-8:]:
+            gemini_role = "user" if msg.role == "user" else "model"
+            contents.append(
+                types.Content(
+                    role=gemini_role,
+                    parts=[types.Part.from_text(text=msg.content)],
+                )
             )
         contents.append(
-            types.Content(role="user", parts=[types.Part.from_text(text=user_message)])
+            types.Content(
+                role="user",
+                parts=[types.Part.from_text(text=user_message)],
+            )
         )
         return contents
 
@@ -223,48 +285,87 @@ class SalesAgentOrchestrator:
         draft_reply: str,
         memory: Dict[str, Any],
     ) -> StructuredAgentOutput:
-        prompt = (
-            f"Customer message: {user_message}\n"
-            f"Existing session memory: {json.dumps(memory)}\n"
-            f"Assistant draft reply: {draft_reply}"
-        )
-        raw_json = self.gemini_client.generate_structured(
-            prompt=prompt,
-            system_instruction=STRUCTURED_EXTRACTION_PROMPT,
-            response_schema=StructuredAgentOutput,
-        )
-        if raw_json:
-            try:
-                return StructuredAgentOutput.model_validate_json(raw_json)
-            except ValidationError:
-                pass
+        try:
+            prompt = (
+                f"{STRUCTURED_EXTRACTION_PROMPT}\n\n"
+                f"Customer turn: {user_message}\n"
+                f"Draft reply: {draft_reply}\n"
+                f"Prior memory: {json.dumps(memory)}"
+            )
+            if hasattr(self.gemini_client, "generate_structured"):
+                raw = self.gemini_client.generate_structured(
+                    prompt=prompt,
+                    system_instruction="Extract structured JSON matching the schema.",
+                    response_schema=StructuredAgentOutput,
+                )
+                if isinstance(raw, StructuredAgentOutput):
+                    return raw
+                if isinstance(raw, str) and raw.strip():
+                    return StructuredAgentOutput.model_validate_json(raw)
+            elif hasattr(self.gemini_client, "generate_structured_json"):
+                return self.gemini_client.generate_structured_json(
+                    prompt=prompt,
+                    response_schema=StructuredAgentOutput,
+                )
+        except Exception:
+            pass
+        # Fallback cleanly to draft reply without crashing
         return StructuredAgentOutput(
-            reply=draft_reply or "I received your message. Could you share a bit more about your requirements?"
+            reply=draft_reply
+            or "I am here to help you discover properties and understand project specifications. How may I assist you today?"
         )
 
-    @staticmethod
-    def _build_lead_context(memory: Dict[str, Any], lead: Any) -> LeadContextSchema:
-        objections: List[str] = []
-        if lead and getattr(lead, "objections_json", None):
-            try:
-                parsed = json.loads(lead.objections_json)
-                if isinstance(parsed, list):
-                    objections = [str(x) for x in parsed]
-            except json.JSONDecodeError:
-                objections = []
-        return LeadContextSchema(
-            name=(lead.name if lead else None) or memory.get("name"),
-            email=(lead.email if lead else None) or memory.get("email"),
-            phone=(lead.phone if lead else None) or memory.get("phone"),
-            company=(lead.company if lead else None) or memory.get("company"),
-            company_size=(lead.company_size if lead else None) or memory.get("company_size"),
-            product_interest=(lead.product_interest if lead else None)
-            or memory.get("product_interest"),
-            budget=(lead.budget if lead else None) or memory.get("budget"),
-            requirements=(lead.requirements if lead else None) or memory.get("requirements"),
-            timeline=(lead.timeline if lead else None) or memory.get("timeline"),
-            lead_score=lead.lead_score if lead else None,
-            lead_category=lead.lead_category if lead else None,
-            sentiment=lead.sentiment if lead else None,
-            objections=objections,
-        )
+    def _build_lead_context(
+        self,
+        memory: Dict[str, Any],
+        lead: Any,
+    ) -> LeadContextSchema:
+        lead_dict: Dict[str, Any] = {}
+        if lead:
+            lead_dict = {
+                "name": getattr(lead, "full_name", None) or getattr(lead, "name", None),
+                "email": getattr(lead, "email", None),
+                "phone": getattr(lead, "phone_number", None) or getattr(lead, "phone", None),
+                "company": getattr(lead, "company", None),
+                "budget": (
+                    f"₹{lead.budget_min} - ₹{lead.budget_max}"
+                    if getattr(lead, "budget_min", None) or getattr(lead, "budget_max", None)
+                    else getattr(lead, "budget", None)
+                ),
+                "requirements": getattr(lead, "notes", None) or getattr(lead, "requirements", None),
+                "timeline": getattr(lead, "timeline", None),
+                "lead_score": getattr(lead, "lead_score", None),
+                "lead_category": getattr(lead, "lead_category", None),
+                "sentiment": getattr(lead, "sentiment", None),
+                "objections": getattr(lead, "objections_list", []),
+                "lead_id": getattr(lead, "id", None),
+                "lead_temperature": getattr(lead, "lead_temperature", None),
+                "preferred_city": getattr(lead, "preferred_city", None),
+                "preferred_locality": getattr(lead, "preferred_locality", None),
+                "preferred_bhk": getattr(lead, "preferred_bhk", None),
+                "preferred_property_type": getattr(lead, "preferred_property_type", None),
+                "budget_min": getattr(lead, "budget_min", None),
+                "budget_max": getattr(lead, "budget_max", None),
+                "purpose": getattr(lead, "purpose", None),
+            }
+
+        for k in (
+            "name",
+            "email",
+            "phone",
+            "company",
+            "budget",
+            "requirements",
+            "timeline",
+            "preferred_city",
+            "preferred_locality",
+            "preferred_bhk",
+            "preferred_property_type",
+            "budget_min",
+            "budget_max",
+            "purpose",
+        ):
+            if k in memory and memory[k] is not None and not lead_dict.get(k):
+                lead_dict[k] = memory[k]
+
+        return LeadContextSchema(**lead_dict)

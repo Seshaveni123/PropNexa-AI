@@ -32,7 +32,11 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, futu
 
 def init_db() -> None:
     """Create all database tables defined on Base metadata."""
+    import app.models.agency  # noqa: F401
+    import app.models.lead  # noqa: F401
     import app.models.entities  # noqa: F401
+    import app.models.property  # noqa: F401
+    import app.models.user  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
 

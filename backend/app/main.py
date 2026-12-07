@@ -2,14 +2,30 @@ import logging
 import os
 import threading
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.agents.gemini_client import GeminiConfigurationError, GeminiServiceError
+from app.api.admin_routes import admin_router
+from app.api.analytics_routes import analytics_router
+from app.api.auth_routes import auth_router
+from app.api.automation_routes import automation_router
+from app.api.buyer_routes import buyer_router
+from app.api.calendar_routes import calendar_router
+from app.api.communication_routes import communication_router
+from app.api.integration_routes import integration_router
+from app.api.intelligence_routes import intelligence_router
+from app.api.lead_routes import lead_router
+from app.api.property_routes import property_router
+from app.api.public_routes import public_router
 from app.api.routes import get_vector_store, router as api_router
+from app.api.webhook_routes import webhook_router
 from app.config import get_settings
 from app.database.session import init_db
 from app.schemas.common import ErrorResponse
@@ -107,7 +123,7 @@ def create_app() -> FastAPI:
             content={
                 "detail": "Request validation failed.",
                 "error_code": "VALIDATION_ERROR",
-                "errors": exc.errors(),
+                "errors": jsonable_encoder(exc.errors()),
             },
         )
 
@@ -125,6 +141,27 @@ def create_app() -> FastAPI:
             content=payload.model_dump(),
         )
 
+    stock_photos_dir = Path(__file__).resolve().parent / "static" / "property_photos"
+    if stock_photos_dir.exists():
+        app.mount(
+            "/api/public/stock-photos",
+            StaticFiles(directory=str(stock_photos_dir)),
+            name="public-stock-photos",
+        )
+
+    app.include_router(auth_router)
+    app.include_router(admin_router)
+    app.include_router(public_router)
+    app.include_router(buyer_router)
+    app.include_router(property_router)
+    app.include_router(lead_router)
+    app.include_router(intelligence_router)
+    app.include_router(analytics_router)
+    app.include_router(integration_router)
+    app.include_router(communication_router)
+    app.include_router(automation_router)
+    app.include_router(calendar_router)
+    app.include_router(webhook_router)
     app.include_router(api_router)
     return app
 

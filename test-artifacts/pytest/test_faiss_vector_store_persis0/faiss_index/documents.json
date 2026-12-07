@@ -1,0 +1,38 @@
+[
+  {
+    "id": "integrations_and_faq",
+    "filename": "integrations_and_faq.md",
+    "title": "SalesPilot AI \u2014 Integrations, Onboarding & FAQ",
+    "category": "Onboarding & FAQ",
+    "chunk_count": 5,
+    "character_count": 1590,
+    "updated_at": "2026-11-25T17:49:44.573823+00:00"
+  },
+  {
+    "id": "pricing_tiers",
+    "filename": "pricing_tiers.md",
+    "title": "SalesPilot AI \u2014 Pricing Plans & Packaging",
+    "category": "Pricing",
+    "chunk_count": 4,
+    "character_count": 1531,
+    "updated_at": "2026-11-25T17:49:42.213554+00:00"
+  },
+  {
+    "id": "product_overview",
+    "filename": "product_overview.md",
+    "title": "SalesPilot AI \u2014 Product Overview & Capabilities",
+    "category": "Product",
+    "chunk_count": 4,
+    "character_count": 1422,
+    "updated_at": "2026-11-25T17:49:40.788765+00:00"
+  },
+  {
+    "id": "security_and_compliance",
+    "filename": "security_and_compliance.md",
+    "title": "SalesPilot AI \u2014 Security, Privacy & Compliance",
+    "category": "Security",
+    "chunk_count": 5,
+    "character_count": 1437,
+    "updated_at": "2026-11-25T17:49:43.446202+00:00"
+  }
+]
