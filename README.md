@@ -1,34 +1,30 @@
 # PropNexa AI
 
-**Autonomous AI Sales Voice Agent with Agentic AI, Retrieval-Augmented Generation, Intelligent Lead Qualification, and CRM Automation**
+**AI-Powered Real Estate Sales, Property Intelligence, and Omnichannel CRM Automation Platform**
 
-PropNexa AI is a full-stack B2B sales automation MVP built with **React + TypeScript + Tailwind CSS**, **FastAPI + SQLAlchemy + SQLite**, **Google Gemini tool calling**, **Sentence Transformers + FAISS RAG**, and **Web Speech API voice interaction**.
+PropNexa AI is a full-stack multi-tenant real estate sales and property discovery platform built with **React 18 + TypeScript + Tailwind CSS**, **FastAPI + SQLAlchemy 2 + Alembic + SQLite**, **Google Gemini (`gemini-3.5-flash-lite`) tool calling**, **Sentence Transformers + FAISS RAG**, and **Web Speech API voice interaction**.
 
 ---
 
-## Core Modules
+## Platform Architecture (Three Portals)
 
-1. **Overview Dashboard** — Real database-derived pipeline KPIs, tier distribution chart, and recent activity feed.
-2. **Live AI Voice Agent** — Modular browser STT/TTS voice console, live interim transcript, duplicate-submit guard, tool-call trace badges, and real-time Intelligence Inspector.
-3. **Lead Management CRM** — Searchable, filterable prospect pipeline with manual lead creation and automatic scoring.
-4. **Lead Details** — 360-degree prospect view with explainable score breakdown, objections, linked appointments, and call summaries.
-5. **Appointment Scheduling** — Non-conflicting time slot checks and double-booking-safe booking (`HTTP 409` conflict guard).
-6. **Conversation History** — Multi-turn transcript audit log with tool usage and one-click call summary generation.
-7. **AI Call Summaries** — Persistent post-call structured executive summaries.
-8. **Knowledge Base** — Indexed company documentation (`knowledge_base/*.md`), FAISS semantic search tester, and index rebuild control.
-9. **Business Analytics** — SQLite-calculated conversion rates, tier counts, and text-sentiment distribution.
-10. **Settings** — Browser TTS voice/rate preferences, live service diagnostics, and methodology transparency.
+1. **Public Real Estate Marketplace** (`/`, `/properties`, `/buy`, `/rent`, `/commercial`, `/plots`, `/new-projects`, `/properties/:id`, `/sell`, `/post-property`, `/ai-discovery`)
+   - Always accessible without login for browsing properties, viewing detailed listings, submitting owner/seller property listings, and interacting with the public AI property discovery assistant.
+2. **Buyer / User Portal** (`/user/*`)
+   - Role-locked (`role === 'buyer'`) dashboard for saved properties, enquiries, site-visit bookings, saved searches, property submissions, and personal AI/Voice property assistant.
+3. **Agency Admin Workspace** (`/admin/*`)
+   - Multi-tenant agency operations console with **Overview Dashboard**, **Properties & Approvals**, **Registered Users**, **Leads CRM**, **Lead Intelligence**, **Lead Details (360°)**, **AI Workspace (Chat + Voice)**, **Conversations**, **Communications**, **Follow-ups**, **Site Visits & Appointments**, **Live Handoff Queue**, **Call Summaries**, **Knowledge Base (FAISS RAG)**, **Analytics**, **Integrations (WhatsApp, Google Calendar, Webhooks)**, **Team**, and **Settings**.
 
 ---
 
 ## Technology Stack
 
-- **Frontend:** React 18, TypeScript, Vite 6, Tailwind CSS 3, Recharts 2, Lucide React
-- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Uvicorn
-- **AI & Agentic Orchestration:** Google Gemini API (`google-genai`) with autonomous function calling + Pydantic structured outputs
+- **Frontend:** React 18, TypeScript, Vite 6, Tailwind CSS 3, Recharts 2, Lucide React, React Router 7
+- **Backend:** Python 3.13, FastAPI (`0.165.0`), Pydantic v2, SQLAlchemy 2, Alembic, Uvicorn
+- **AI & Agentic Orchestration:** Google Gemini API (`google-genai`, default `gemini-3.5-flash-lite`) with 25 typed function-calling tools and Pydantic structured outputs
 - **RAG Pipeline:** `sentence-transformers` (`all-MiniLM-L6-v2`), `faiss-cpu` (`IndexFlatIP` cosine similarity)
-- **Voice Interface:** Modular `SpeechToTextProvider` & `TextToSpeechProvider` interfaces (Browser Web Speech API default)
-- **Database:** SQLite (MVP), PostgreSQL-compatible SQLAlchemy models for production
+- **Voice Interface:** Modular `SpeechToTextProvider` & `TextToSpeechProvider` adapters (Browser Web Speech API default)
+- **Database & Security:** SQLite (`backend/propnexa-ai.db`, PostgreSQL-compatible SQLAlchemy models), JWT authentication (`HS256`), encrypted-at-rest integration credentials
 
 ---
 
@@ -40,28 +36,31 @@ PropNexa AI is a full-stack B2B sales automation MVP built with **React + TypeSc
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set your Google AI Studio key:
+Edit `.env` (or `backend/.env`) and set your Google AI Studio key:
 ```env
 GEMINI_API_KEY=your_actual_gemini_api_key
 ```
-> **Note:** If `GEMINI_API_KEY` is missing or left as the placeholder, `POST /api/agent/chat` intentionally returns `HTTP 503` (`GEMINI_API_KEY_MISSING`) with setup instructions rather than fabricating AI responses.
+> **Note:** If `GEMINI_API_KEY` is missing or left as the placeholder, `POST /api/agent/chat` intentionally returns `HTTP 503` (`GEMINI_API_KEY_MISSING`) rather than fabricating AI responses.
 
-### 2. Backend Setup & Run
+### 2. One-Command Startup (Recommended on Windows)
 
 ```powershell
-# Activate virtual environment (or create with: python -m venv .venv)
-.\.venv\Scripts\Activate.ps1
+powershell -ExecutionPolicy Bypass -File .\Start-PropNexa-AI.ps1
+```
+Optional flags: `-OpenBrowser`, `-RestartBackend`.
 
-# Install verified dependencies
+### 3. Manual Backend Setup & Run
+
+```powershell
+.\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
 
-# Start FastAPI server
 cd backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 OpenAPI Swagger UI: `http://127.0.0.1:8000/docs`
 
-### 3. Frontend Setup & Run
+### 4. Manual Frontend Setup & Run
 
 ```powershell
 cd frontend
@@ -70,7 +69,7 @@ npm run dev
 ```
 Web Application: `http://127.0.0.1:5173`
 
-### 4. Run Automated Tests
+### 5. Run Automated Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
@@ -91,6 +90,6 @@ Web Application: `http://127.0.0.1:5173`
 
 ## Important Transparency Notes
 
-- **Prototype Scoring Model:** Lead qualification (`0–100`, `HOT/WARM/COLD`) uses an explainable rule-based rubric for MVP demonstration, not a scientifically validated predictive model.
+- **Prototype Scoring Model:** Lead qualification (`0–100`, `HOT/WARM/COLD`) uses an explainable rule-based rubric for MVP demonstration rather than a trained predictive ML model.
 - **Text-Based Sentiment:** Sentiment and objection detection analyze conversation transcript text only and do not claim acoustic vocal emotion recognition.
-- **Scalability Scope:** The MVP runs on single-node SQLite + local FAISS and has not been load-tested for 100,000 users; see [ARCHITECTURE_AND_SCALABILITY.md](docs/ARCHITECTURE_AND_SCALABILITY.md) for the production architecture.
+- **Scalability Scope:** The MVP runs on single-node SQLite + local FAISS and has not been load-tested for 100,000 users; see [ARCHITECTURE_AND_SCALABILITY.md](docs/ARCHITECTURE_AND_SCALABILITY.md) for the target production architecture.
